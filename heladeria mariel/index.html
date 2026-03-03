@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Heladería Anyeli | El mejor sabor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root{
+--dorado:#f4c542;
+--caramelo:#b8792e;
+--caramelo-oscuro:#8f5a1c;
+--crema:#fff6dc;
+--rojo:#e63946;
+--texto:#4a3b2c;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:'Quicksand';
+background:var(--crema);
+color:var(--texto);
+padding-top:180px;
+}
+
+header{
+background:white;
+padding:20px 5%;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:20px;
+box-shadow:0 4px 20px rgba(0,0,0,0.05);
+position:fixed;
+top:0;
+left:0;
+width:100%;
+z-index:1000;
+transition:transform .4s ease;
+}
+
+header.hide{
+transform:translateY(-100%);
+}
+
+@media(min-width:768px){
+header{flex-direction:row;justify-content:space-between;}
+}
+
+.logo-area{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.logo{
+width:130px;
+height:130px;
+object-fit:contain;
+}
+
+header h1{
+font-family:'Pacifico';
+color:var(--caramelo);
+font-size:2.5rem;
+}
+
+.hero{
+height:50vh;
+background:linear-gradient(rgba(244,197,66,.15),rgba(184,121,46,.15)),
+url('https://images.unsplash.com/photo-1576506296288-553b41d7e02e?auto=format&fit=crop&w=1350&q=80') center/cover;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.hero-card{
+background:rgba(255,255,255,.9);
+padding:30px;
+border-radius:25px;
+text-align:center;
+}
+
+section{padding:60px 10%;text-align:center;}
+
+.catalogo{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:30px;
+margin-top:40px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:30px;
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+cursor:pointer;
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:20px;
+}
+
+.precio{
+background:var(--dorado);
+color:#5a3a00;
+padding:5px 20px;
+border-radius:50px;
+display:block;
+margin-top:15px;
+font-weight:bold;
+width:fit-content;
+margin-left:auto;
+margin-right:auto;
+}
+
+footer{background:#333;color:white;padding:30px;text-align:center;}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo-area">
+
+
+<img src="logo.png" class="logo">
+<h1>Dulce Brisa</h1>
+</div>
+</header>
+
+<div class="hero">
+<div class="hero-card animate__animated animate__fadeIn">
+<h2 style="font-family:Pacifico;color:var(--rosa-fuerte)">¡La felicidad viene en funditas!</h2>
+<p>Los helados más cremosos</p>
+</div>
+</div>
+
+<section id="productos">
+<h2 style="font-family:Pacifico;font-size:2.5rem">Nuestros Sabores</h2>
+<div class="catalogo" id="catalogo"></div>
+</section>
+
+<footer>© 2026 Dulce Brisa</footer>
+
+<script>
+const whatsappNumero="18297075214"
+
+function renderCatalogo(){
+const catalogo=document.getElementById("catalogo")
+catalogo.innerHTML=""
+
+const productos=JSON.parse(localStorage.getItem("productos"))||[]
+
+productos.forEach(p=>{
+const msg=`Hola quiero pedir el sabor *${p.nombre}*`
+const url=`https://wa.me/${whatsappNumero}?text=${encodeURIComponent(msg)}`
+
+catalogo.innerHTML+=`
+<div class="card animate__animated animate__fadeInUp" ${p.agotado ? "" : `onclick="window.open('${url}','_blank')"`}>
+
+${p.agotado ? `<div style="background:#dc3545;color:white;padding:5px 15px;border-radius:50px;margin-bottom:10px;font-weight:bold">AGOTADO</div>` : ""}
+
+<img src="${p.imagen}" style="${p.agotado ? "filter:grayscale(100%);opacity:.6" : ""}">
+<h3>${p.nombre}</h3>
+<p>${p.descripcion}</p>
+<div class="precio">RD$ ${p.precio}</div>
+</div>`
+})
+}
+
+function renderCatalogo(){
+const catalogo=document.getElementById("catalogo")
+catalogo.innerHTML=""
+
+const productos=JSON.parse(localStorage.getItem("productos"))||[]
+
+productos.forEach(p=>{
+const msg=`Hola quiero pedir el sabor *${p.nombre}*`
+const url=`https://wa.me/${whatsappNumero}?text=${encodeURIComponent(msg)}`
+
+catalogo.innerHTML+=`
+<div class="card animate__animated animate__fadeInUp" ${p.agotado ? "" : `onclick="window.open('${url}','_blank')"`}>
+
+<img src="${p.imagen}" style="${p.agotado ? "filter:grayscale(100%);opacity:.6" : ""}">
+
+<h3>${p.nombre}</h3>
+<p>${p.descripcion}</p>
+
+<div class="precio">RD$ ${p.precio}</div>
+
+${p.agotado ? `
+<div style="
+margin-top:10px;
+display:inline-block;
+padding:8px 22px;
+border-radius:12px;
+color:white;
+font-weight:bold;
+font-size:20px;
+background:var(--rojo);
+">
+AGOTADO
+</div>` : ""}
+
+</div>`
+})
+}
+
+renderCatalogo()
+window.addEventListener("storage",renderCatalogo)
+
+let lastScroll = 0;
+const header = document.querySelector("header");
+
+window.addEventListener("scroll", () => {
+const currentScroll = window.pageYOffset;
+
+if(currentScroll <= 0){
+header.classList.remove("hide");
+return;
+}
+
+if(currentScroll > lastScroll && !header.classList.contains("hide")){
+// 🔽 Bajando → se oculta
+header.classList.add("hide");
+}else if(currentScroll < lastScroll && header.classList.contains("hide")){
+// 🔼 Subiendo → aparece
+header.classList.remove("hide");
+}
+
+lastScroll = currentScroll;
+});
+
+
+</script>
+
+</body>
+</html>

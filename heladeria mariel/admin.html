@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Heladería Dulce Brisa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--rosa:#ff6f91;
+--rosa-fuerte:#ff477e;
+--rosa-claro:#fff0f5;
+--gris-suave:#f8f9fa;
+--texto:#4a4a4a;
+}
+
+body{
+font-family:'Quicksand';
+background:var(--rosa-claro);
+margin:0;
+padding:20px;
+display:flex;
+justify-content:center;
+}
+
+.container{
+width:100%;
+max-width:600px;
+background:white;
+padding:30px;
+border-radius:30px;
+box-shadow:0 15px 35px rgba(255,111,145,.15);
+}
+
+h2{text-align:center;color:var(--rosa-fuerte)}
+
+.admin-section{
+margin-bottom:25px;
+padding:20px;
+background:var(--gris-suave);
+border-radius:20px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:12px;
+border:none;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:var(--rosa);
+color:white;
+border:none;
+border-radius:12px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.btn-delete{background:#ff4b4b}
+.btn-edit{background:#4ba3ff}
+
+.item-resultado{
+background:white;
+padding:15px;
+border-radius:15px;
+margin-top:10px;
+border-left:5px solid var(--rosa);
+}
+
+.btn-group{
+display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:10px;
+}
+
+/* 🔥 MODAL */
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.4);
+backdrop-filter:blur(6px);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:2000;
+}
+
+.modal-box{
+background:white;
+padding:25px;
+border-radius:20px;
+width:90%;
+max-width:400px;
+animation:fade .3s ease;
+}
+
+.modal-btns{
+display:flex;
+gap:10px;
+margin-top:10px;
+}
+
+.preview{
+width:100%;
+height:150px;
+object-fit:cover;
+border-radius:12px;
+margin-top:10px;
+}
+
+@keyframes fade{
+from{transform:scale(.8);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+
+#panel{display:none}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="login">
+<h2>🔐 Acceso Admin</h2>
+<input type="password" id="password" placeholder="Contraseña">
+<button onclick="login()">Ingresar</button>
+</div>
+
+<div id="panel">
+<h2>🍦 Gestión Heladería</h2>
+
+<div class="admin-section">
+<h3>Nuevo Sabor</h3>
+<input id="nombreInput" placeholder="Nombre">
+<input id="descripcion" placeholder="Descripción">
+<input id="precio" type="number" placeholder="Precio RD$">
+<input type="file" id="imagen">
+<button onclick="agregar()">Guardar</button>
+</div>
+
+<div class="admin-section">
+<h3>Gestionar Sabores</h3>
+<input id="buscar" placeholder="Buscar por inicial...">
+<div id="resultado"></div>
+</div>
+
+</div>
+</div>
+
+<!-- 🔥 MODAL EDITAR -->
+<div id="modalEditar" class="modal" onclick="cerrarSiFuera(event)">
+  <div class="modal-box">
+    <h3>Editar producto</h3>
+  <input id="editNombre" placeholder="Nombre del producto">
+<input id="editDescripcion" placeholder="Descripción del producto">
+<input id="editPrecio" type="number" placeholder="Precio del producto">
+    <input type="file" id="editImagen" onchange="previewImagen(event)">
+    <img id="preview" class="preview">
+    <div class="modal-btns">
+      <button onclick="guardarEdicion()">Guardar</button>
+      <button onclick="eliminarDesdeModal()" class="btn-delete">Eliminar</button>
+      <button onclick="cerrarModal()" style="background:#aaa">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+let productoEditando=null
+function login(){
+const pass = document.getElementById("password").value
+
+if(pass === "1234"){
+document.getElementById("login").style.display = "none"
+document.getElementById("panel").style.display = "block"
+}else{
+alert("Contraseña incorrecta")
+}
+}
+function agregar(){
+const n=nombreInput.value
+const d=descripcion.value
+const p=precio.value
+const file=imagen.files[0]
+
+if(!file) return alert("Selecciona imagen")
+
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+
+const reader=new FileReader()
+reader.onload=()=>{
+productos.push({nombre:n,descripcion:d,precio:p,imagen:reader.result,agotado:false})
+localStorage.setItem("productos",JSON.stringify(productos))
+nombreInput.value=""
+descripcion.value=""
+precio.value=""
+imagen.value=""
+}
+reader.readAsDataURL(file)
+}
+
+function buscarProducto(){
+let texto=buscar.value.toLowerCase().trim()
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+resultado.innerHTML=""
+if(texto==="") return
+
+productos.filter(p=>p.nombre.toLowerCase().startsWith(texto))
+.forEach(p=>{
+resultado.innerHTML+=`
+<div class="item-resultado">
+<b>${p.nombre}</b> | RD$ ${p.precio}
+<div class="btn-group">
+<button class="btn-edit" onclick="editarProducto('${p.nombre}')">Editar</button>
+<button class="btn-delete" onclick="eliminarProducto('${p.nombre}')">Borrar</button>
+<button style="background:${p.agotado?'#28a745':'#dc3545'}" onclick="toggleAgotado('${p.nombre}')">
+${p.agotado?"AGOTADO":"DISPONIBLE"}
+</button>
+</div>
+</div>`
+})
+}
+
+function editarProducto(nombre){
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+let prod=productos.find(p=>p.nombre===nombre)
+
+productoEditando=nombre
+editNombre.value=prod.nombre
+editDescripcion.value=prod.descripcion
+editPrecio.value=prod.precio
+preview.src=prod.imagen
+
+modalEditar.style.display="flex"
+}
+
+function guardarEdicion(){
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+let index=productos.findIndex(p=>p.nombre===productoEditando)
+
+const n=editNombre.value
+const d=editDescripcion.value
+const p=editPrecio.value
+const file=editImagen.files[0]
+
+if(file){
+const reader=new FileReader()
+reader.onload=()=>{
+productos[index]={...productos[index],nombre:n,descripcion:d,precio:p,imagen:reader.result}
+localStorage.setItem("productos",JSON.stringify(productos))
+cerrarModal()
+}
+reader.readAsDataURL(file)
+}else{
+productos[index]={...productos[index],nombre:n,descripcion:d,precio:p}
+localStorage.setItem("productos",JSON.stringify(productos))
+cerrarModal()
+}
+}
+
+function eliminarDesdeModal(){
+eliminarProducto(productoEditando)
+cerrarModal()
+}
+
+function eliminarProducto(nombre){
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+productos=productos.filter(p=>p.nombre!==nombre)
+localStorage.setItem("productos",JSON.stringify(productos))
+buscarProducto()
+}
+
+function toggleAgotado(nombre){
+let productos=JSON.parse(localStorage.getItem("productos"))||[]
+productos=productos.map(p=>p.nombre===nombre?{...p,agotado:!p.agotado}:p)
+localStorage.setItem("productos",JSON.stringify(productos))
+buscarProducto()
+}
+
+function cerrarModal(){
+modalEditar.style.display="none"
+editImagen.value=""
+buscarProducto()
+}
+
+function cerrarSiFuera(e){
+if(e.target.id==="modalEditar") cerrarModal()
+}
+
+function previewImagen(e){
+preview.src=URL.createObjectURL(e.target.files[0])
+}
+
+buscar.addEventListener("input",buscarProducto)
+password.addEventListener("keypress",e=>{if(e.key==="Enter") login()})
+
+</script>
+</body>
+</html>
